@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import api from "../api/axios";
+import { fetchProducts } from "../api/productService";
 import {
   addToCart,
   removeFromCart,
@@ -11,6 +11,7 @@ import {
   selectCartTotal,
 } from "../store/cartSlice";
 import { toggleFavorite, selectFavoriteIds } from "../store/favoritesSlice";
+import { registerUser, loginUser } from "../api/authService";
 
 export function CartItem({ item }) {
   const dispatch = useDispatch();
@@ -85,39 +86,29 @@ export function Cart({ open, onClose }) {
 export function FavoritesPanel({ open, onClose }) {
   const dispatch = useDispatch();
   const ids = useSelector(selectFavoriteIds);
+  const [allProducts, setAllProducts] = useState([]);
 
-  const [products, setProducts] = useState([]);
-
+  // Fetch real products from the API (fixes favorites not matching MongoDB ids)
   useEffect(() => {
-    api.get("/products")
-      .then((res) => {
-        const normalized = res.data.map((p) => ({
-          ...p,
-          id: p._id,
-          image: p.imageUrl,
-        }));
-        setProducts(normalized);
-      })
-      .catch((error) => {
-        console.error("Could not load favorites products:", error);
-      });
-  }, []);
+    if (open) {
+      fetchProducts()
+        .then((res) => {
+          const normalized = res.data.map((p) => ({ ...p, id: p._id, image: p.imageUrl }));
+          setAllProducts(normalized);
+        })
+        .catch(() => {});
+    }
+  }, [open]);
 
-  const favorites = products.filter((p) => ids.includes(p.id));
+  const favorites = allProducts.filter((p) => ids.includes(p.id));
 
   return (
     <>
-      <div
-        className={open ? "overlay show" : "overlay"}
-        onClick={onClose}
-      />
-
+      <div className={open ? "overlay show" : "overlay"} onClick={onClose} />
       <aside className={open ? "cart open" : "cart"}>
         <div className="cart-head">
           <h2>Your Favorites ♥</h2>
-          <button className="close" onClick={onClose}>
-            ✕
-          </button>
+          <button className="close" onClick={onClose}>✕</button>
         </div>
 
         <div className="cart-content">
@@ -134,23 +125,14 @@ export function FavoritesPanel({ open, onClose }) {
                   className="fav-thumb"
                   onError={(e) => (e.currentTarget.style.display = "none")}
                 />
-
                 <div className="cart-item-info">
                   <h4>{p.name}</h4>
                   <p>{p.price.toLocaleString()} DA</p>
-
-                  <button
-                    className="mini-btn"
-                    onClick={() => dispatch(addToCart(p))}
-                  >
+                  <button className="mini-btn" onClick={() => dispatch(addToCart(p))}>
                     Add to cart
                   </button>
                 </div>
-
-                <button
-                  className="remove"
-                  onClick={() => dispatch(toggleFavorite(p.id))}
-                >
+                <button className="remove" onClick={() => dispatch(toggleFavorite(p.id))}>
                   Remove
                 </button>
               </div>
@@ -161,8 +143,6 @@ export function FavoritesPanel({ open, onClose }) {
     </>
   );
 }
-
-import { registerUser, loginUser } from "../api/authService";
 
 export function SignInModal({ open, onClose }) {
   const [mode, setMode] = useState("signin");
@@ -183,6 +163,7 @@ export function SignInModal({ open, onClose }) {
         const res = await loginUser({ email, password });
         localStorage.setItem("token", res.data.token);
         localStorage.setItem("userName", res.data.user.name);
+        localStorage.setItem("userRole", res.data.user.role);
         setMessage(`Welcome back, ${res.data.user.name}!`);
       } else {
         await registerUser({ name, email, password });
@@ -232,6 +213,7 @@ export function SignInModal({ open, onClose }) {
     </div>
   );
 }
+
 const categoryIcons = { Clothes: "👗", Accessories: "💍", Shoes: "👠" };
 
 export function ProductModal({ product, onClose, onAdded }) {
@@ -239,11 +221,9 @@ export function ProductModal({ product, onClose, onAdded }) {
   const favorites = useSelector(selectFavoriteIds);
   const isFavorite = favorites.includes(product.id);
 
-  // Local state
   const [qty, setQty] = useState(1);
   const [imgError, setImgError] = useState(false);
 
-  // If the input is empty while typing, count 1
   const quantity = qty === "" ? 1 : qty;
   const total = product.price * quantity;
 

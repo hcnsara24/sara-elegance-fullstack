@@ -41,6 +41,7 @@ export function Header({ onCartClick, onFavClick, onSignInClick }) {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userName");
+    localStorage.removeItem("userRole");
     window.location.reload();
   };
 

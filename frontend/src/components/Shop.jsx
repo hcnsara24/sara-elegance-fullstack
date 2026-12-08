@@ -7,7 +7,6 @@ import { toggleFavorite, selectFavoriteIds } from "../store/favoritesSlice";
 
 const icons = { Clothes: "👗", Accessories: "💍", Shoes: "👠" };
 
-// Props: values and setter functions come from the parent
 export function Filters({ search, setSearch, category, setCategory, sort, setSort }) {
   return (
     <div className="filters">
@@ -44,12 +43,10 @@ export function ProductCard({ product, onSelect, onChanged }) {
   const dispatch = useDispatch();
   const favorites = useSelector(selectFavoriteIds);
   const isFavorite = favorites.includes(product.id);
-  const isLoggedIn = !!localStorage.getItem("token");
+  const isAdmin = localStorage.getItem("userRole") === "admin";
 
-  // Local state: image failed to load?
   const [imgError, setImgError] = useState(false);
 
-  // Local state: edit mode
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({
     name: product.name,
@@ -113,52 +110,21 @@ export function ProductCard({ product, onSelect, onChanged }) {
     });
   };
 
-  // Edit mode: show a form instead of the normal card content
   if (isEditing) {
     return (
       <article className="card">
         <div className="card-body">
           <form onSubmit={handleEditSubmit} style={{ display: "grid", gap: "8px" }} onClick={(e) => e.stopPropagation()}>
-            <input
-              value={editData.name}
-              onChange={(e) => handleEditChange("name", e.target.value)}
-              placeholder="Name"
-              required
-            />
-            <input
-              value={editData.description}
-              onChange={(e) => handleEditChange("description", e.target.value)}
-              placeholder="Description"
-              required
-            />
-            <input
-              type="number"
-              value={editData.price}
-              onChange={(e) => handleEditChange("price", e.target.value)}
-              placeholder="Price"
-              required
-            />
-            <select
-              value={editData.category}
-              onChange={(e) => handleEditChange("category", e.target.value)}
-            >
+            <input value={editData.name} onChange={(e) => handleEditChange("name", e.target.value)} placeholder="Name" required />
+            <input value={editData.description} onChange={(e) => handleEditChange("description", e.target.value)} placeholder="Description" required />
+            <input type="number" value={editData.price} onChange={(e) => handleEditChange("price", e.target.value)} placeholder="Price" required />
+            <select value={editData.category} onChange={(e) => handleEditChange("category", e.target.value)}>
               <option>Clothes</option>
               <option>Accessories</option>
               <option>Shoes</option>
             </select>
-            <input
-              value={editData.imageUrl}
-              onChange={(e) => handleEditChange("imageUrl", e.target.value)}
-              placeholder="Image URL"
-              required
-            />
-            <input
-              type="number"
-              value={editData.stock}
-              onChange={(e) => handleEditChange("stock", e.target.value)}
-              placeholder="Stock"
-              required
-            />
+            <input value={editData.imageUrl} onChange={(e) => handleEditChange("imageUrl", e.target.value)} placeholder="Image URL" required />
+            <input type="number" value={editData.stock} onChange={(e) => handleEditChange("stock", e.target.value)} placeholder="Stock" required />
             <div style={{ display: "flex", gap: "8px" }}>
               <button type="submit" className="add-btn">Save</button>
               <button type="button" className="remove" onClick={handleEditCancel}>Cancel</button>
@@ -173,11 +139,7 @@ export function ProductCard({ product, onSelect, onChanged }) {
     <article className="card" onClick={() => onSelect(product)}>
       <div className="card-img">
         {!imgError ? (
-          <img
-            src={product.image}
-            alt={product.name}
-            onError={() => setImgError(true)}
-          />
+          <img src={product.image} alt={product.name} onError={() => setImgError(true)} />
         ) : (
           <div className="placeholder">{icons[product.category]}</div>
         )}
@@ -186,10 +148,7 @@ export function ProductCard({ product, onSelect, onChanged }) {
 
         <button
           className={isFavorite ? "fav active" : "fav"}
-          onClick={(e) => {
-            e.stopPropagation();
-            dispatch(toggleFavorite(product.id));
-          }}
+          onClick={(e) => { e.stopPropagation(); dispatch(toggleFavorite(product.id)); }}
           aria-label="Add to favorites"
         >
           ♥
@@ -204,9 +163,7 @@ export function ProductCard({ product, onSelect, onChanged }) {
         <div className="price-row">
           <span className="price">{product.price.toLocaleString()} DA</span>
           {product.oldPrice && (
-            <span className="old-price">
-              {product.oldPrice.toLocaleString()} DA
-            </span>
+            <span className="old-price">{product.oldPrice.toLocaleString()} DA</span>
           )}
         </div>
 
@@ -214,22 +171,15 @@ export function ProductCard({ product, onSelect, onChanged }) {
 
         <button
           className="add-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            dispatch(addToCart(product));
-          }}
+          onClick={(e) => { e.stopPropagation(); dispatch(addToCart(product)); }}
         >
           Add to cart
         </button>
 
-        {isLoggedIn && (
+        {isAdmin && (
           <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
-            <button className="mini-btn" onClick={handleEditClick} style={{ flex: 1 }}>
-              Edit
-            </button>
-            <button className="remove" onClick={handleDelete} style={{ flex: 1 }}>
-              Delete
-            </button>
+            <button className="mini-btn" onClick={handleEditClick} style={{ flex: 1 }}>Edit</button>
+            <button className="remove" onClick={handleDelete} style={{ flex: 1 }}>Delete</button>
           </div>
         )}
       </div>
@@ -238,47 +188,33 @@ export function ProductCard({ product, onSelect, onChanged }) {
 }
 
 export function ProductList({ onSelect }) {
-  // Products fetched from the backend
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Local state for the UI filters
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("default");
 
-  // Local state for the "Add product" form
   const [showAddForm, setShowAddForm] = useState(false);
   const [newProduct, setNewProduct] = useState({
-    name: "",
-    description: "",
-    price: "",
-    category: "Clothes",
-    imageUrl: "",
-    stock: "",
+    name: "", description: "", price: "", category: "Clothes", imageUrl: "", stock: "",
   });
-  const isLoggedIn = !!localStorage.getItem("token");
+  const isAdmin = localStorage.getItem("userRole") === "admin";
 
   const reload = () => {
     setLoading(true);
     setError(null);
     fetchProducts()
       .then((res) => {
-        const normalized = res.data.map((p) => ({
-          ...p,
-          id: p._id,
-          image: p.imageUrl,
-        }));
+        const normalized = res.data.map((p) => ({ ...p, id: p._id, image: p.imageUrl }));
         setProducts(normalized);
       })
       .catch(() => setError("Could not load products. Please check your connection."))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    reload();
-  }, []);
+  useEffect(() => { reload(); }, []);
 
   const handleAddSubmit = async (e) => {
     e.preventDefault();
@@ -297,85 +233,36 @@ export function ProductList({ onSelect }) {
   };
 
   let visible = products.filter(
-    (p) =>
-      (category === "All" || p.category === category) &&
-      p.name.toLowerCase().includes(search.toLowerCase())
+    (p) => (category === "All" || p.category === category) && p.name.toLowerCase().includes(search.toLowerCase())
   );
 
   if (sort === "low") visible = [...visible].sort((a, b) => a.price - b.price);
   if (sort === "high") visible = [...visible].sort((a, b) => b.price - a.price);
-  if (sort === "name")
-    visible = [...visible].sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "name") visible = [...visible].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <section id="shop" className="shop">
       <h2>Our Collection</h2>
-      <Filters
-        search={search}
-        setSearch={setSearch}
-        category={category}
-        setCategory={setCategory}
-        sort={sort}
-        setSort={setSort}
-      />
+      <Filters search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} />
 
-      {isLoggedIn && (
+      {isAdmin && (
         <div style={{ marginBottom: "24px" }}>
-          <button
-            className="add-btn"
-            onClick={() => setShowAddForm(!showAddForm)}
-            style={{ width: "auto", padding: "10px 24px" }}
-          >
+          <button className="add-btn" onClick={() => setShowAddForm(!showAddForm)} style={{ width: "auto", padding: "10px 24px" }}>
             {showAddForm ? "Cancel" : "+ Add product"}
           </button>
           {showAddForm && (
-            <form
-              onSubmit={handleAddSubmit}
-              style={{ display: "grid", gap: "10px", maxWidth: "400px", marginTop: "14px" }}
-            >
-              <input
-                placeholder="Name"
-                value={newProduct.name}
-                onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                required
-              />
-              <input
-                placeholder="Description"
-                value={newProduct.description}
-                onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
-                required
-              />
-              <input
-                type="number"
-                placeholder="Price"
-                value={newProduct.price}
-                onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
-                required
-              />
-              <select
-                value={newProduct.category}
-                onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
-              >
+            <form onSubmit={handleAddSubmit} style={{ display: "grid", gap: "10px", maxWidth: "400px", marginTop: "14px" }}>
+              <input placeholder="Name" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} required />
+              <input placeholder="Description" value={newProduct.description} onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })} required />
+              <input type="number" placeholder="Price" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} required />
+              <select value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}>
                 <option>Clothes</option>
                 <option>Accessories</option>
                 <option>Shoes</option>
               </select>
-              <input
-                placeholder="Image URL"
-                value={newProduct.imageUrl}
-                onChange={(e) => setNewProduct({ ...newProduct, imageUrl: e.target.value })}
-                required
-              />
-              <input
-                type="number"
-                placeholder="Stock"
-                value={newProduct.stock}
-                onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
-                required
-              />
-              <button type="submit" className="add-btn">
-                Create
-              </button>
+              <input placeholder="Image URL" value={newProduct.imageUrl} onChange={(e) => setNewProduct({ ...newProduct, imageUrl: e.target.value })} required />
+              <input type="number" placeholder="Stock" value={newProduct.stock} onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })} required />
+              <button type="submit" className="add-btn">Create</button>
             </form>
           )}
         </div>
@@ -383,10 +270,7 @@ export function ProductList({ onSelect }) {
 
       {loading && <p className="empty">Loading products...</p>}
       {error && <p className="empty">{error}</p>}
-
-      {!loading && !error && visible.length === 0 && (
-        <p className="empty">No product found.</p>
-      )}
+      {!loading && !error && visible.length === 0 && <p className="empty">No product found.</p>}
 
       {!loading && !error && visible.length > 0 && (
         <div className="grid">
