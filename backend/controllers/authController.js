@@ -23,10 +23,10 @@ exports.register = async (req, res, next) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, passwordHash });
 
-    res.status(201).json({
-      success: true,
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+   res.status(201).json({
+  success: true,
+  user: { id: user._id, name: user.name, email: user.email, role: user.role },
+});
   } catch (error) {
     next(error);
   }
@@ -46,17 +46,17 @@ exports.login = async (req, res, next) => {
     if (!valid)
       return res.status(401).json({ success: false, message: "Invalid email or password" });
 
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
-    );
+   const token = jwt.sign(
+  { id: user._id, email: user.email, role: user.role },
+  process.env.JWT_SECRET,
+  { expiresIn: "1h" }
+);
 
-    res.status(200).json({
-      success: true,
-      token,
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+res.status(200).json({
+  success: true,
+  token,
+  user: { id: user._id, name: user.name, email: user.email, role: user.role },
+}); 
   } catch (error) {
     next(error);
   }
