@@ -6,7 +6,9 @@ const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const { apiLimiter } = require("./middleware/rateLimiter");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
-
+const feedbackRoutes = require("./routes/feedbackRoutes");
+// ...
+app.use("/api/feedback", feedbackRoutes);
 const app = express();
 
 app.use(cors({
