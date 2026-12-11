@@ -1,56 +1,40 @@
-# Welcome to your Expo app 👋
+# Sara Elegance Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Student name:** <HOCINE sara>
+**Module:** WAMD, ENSTA, TD-TP 5: Mobile Application
 
-## Get started
+## Description
+React Native (Expo) mobile app for the Sara Elegance e-commerce store, reusing the backend from TD-TP 3/4. Two roles: **customer** (browse, cart, favorites) and **administrator** (also manages products: add, edit, delete).
 
-1. Install dependencies
+## Download the app (Android APK)
+📱 **[Download APK](https://expo.dev/accounts/sarahcn/projects/sara-elegance-mobile/builds/43e72ded-6dc7-4bc7-a0fe-384d923fa86a)**
 
-   ```bash
-   npm install
-   ```
+Install by opening the link on an Android phone and allowing "install from unknown sources" when prompted.
 
-2. Start the app
+## Technologies
+React Native, Expo, React Navigation, Redux Toolkit, Axios, AsyncStorage, Expo Image Picker
 
-   ```bash
-   npx expo start
-   ```
+## Screens
+Splash, Sign In, Register, Home (with image/product carousels), Shop, Product Detail, Cart, Favorites, Profile (edit name, profile picture, dark/light mode, language, send feedback)
 
-In the output, you'll find options to open the app in a
+## Roles
+- **Customer:** browse products, view details, add to cart/favorites
+- **Administrator:** everything above, plus add/edit/delete products (reuses the role field added to the backend User model in TD-TP 3)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Backend
+Reuses `sara-elegance-fullstack/backend` (Node.js/Express/MongoDB), deployed on Render at `https://sara-elegance-fullstack.onrender.com`.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Run locally (development)
 ```bash
-npm run reset-project
+npm install
+npx expo start
+```
+Scan the QR code with the Expo Go app.
+
+## Build the APK yourself
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
