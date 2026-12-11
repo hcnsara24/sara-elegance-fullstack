@@ -110,3 +110,5 @@ The deployed frontend communicates with the backend through its online REST API.
 ## Repository
 
 GitHub: https://github.com/hcnsara24/sara-elegance-fullstack
+
+- **`/mobile`**: React Native (Expo) mobile app, client + admin roles (see `mobile/README.md`)
