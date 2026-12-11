@@ -1,6 +1,6 @@
 # Sara Elegance Mobile App
 
-**Student name:** <HOCINE sara>
+**Student name:** HOCINE sara
 **Module:** WAMD, ENSTA, TD-TP 5: Mobile Application
 
 ## Description
